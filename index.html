@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>响应式个人博客 | 清风博客</title>
+    <style>
+        /* ========== 全局CSS变量（明亮模式） ========== */
+        :root {
+            --bg-body: #f5f7fa;
+            --bg-card: #ffffff;
+            --bg-sidebar: #ffffff;
+            --text-primary: #1e2a3e;
+            --text-secondary: #5a6e7c;
+            --text-muted: #8ba0ae;
+            --border: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --shadow: 0 4px 6px -2px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.1);
+            --tag-bg: #eef2ff;
+            --tag-text: #4f46e5;
+            --footer-bg: #1e293b;
+            --footer-text: #94a3b8;
+        }
+        
+        /* ========== 黑暗模式变量覆盖 ========== */
+        body.dark-mode {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-sidebar: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --shadow: 0 4px 6px -2px rgba(0,0,0,0.3), 0 10px 15px -3px rgba(0,0,0,0.4);
+            --tag-bg: #2d3a5e;
+            --tag-text: #a5b4fc;
+            --footer-bg: #020617;
+            --footer-text: #64748b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 2rem;
+        }
+        
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+        
+        /* ========== 页眉 Header ========== */
+        .site-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+            background-color: rgba(var(--bg-card-rgb), 0.8);
+        }
+        
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            gap: 1rem;
+        }
+        
+        .logo a {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--primary), #c084fc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        /* 导航 */
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        /* 黑暗模式切换按钮 */
+        .theme-toggle {
+            background: var(--tag-bg);
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            transition: 0.2s;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--border);
+            transform: scale(1.05);
+        }
+        
+        /* ========== 主布局：响应式网格 ========== */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        /* 平板布局 */
+        @media (min-width: 768px) {
+            .blog-grid {
+                grid-template-columns: 2fr 1fr;
+                gap: 2rem;
+            }
+        }
+        
+        /* PC大屏加强文章区内部卡片为多列 */
+        @media (min-width: 1024px) {
+            .articles-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+        
+        /* 文章卡片 */
+        .post-card {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15);
+        }
+        
+        .post-category {
+            display: inline-block;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .post-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .post-title a {
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        
+        .post-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .post-summary {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            background: var(--bg-sidebar);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            align-self: start;
+        }
+        
+        .sidebar-widget {
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-widget h3 {
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            padding-left: 0.75rem;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        
+        .filter-btn {
+            background: var(--tag-bg);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--tag-text);
+            transition: 0.2s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* 评论区 */
+        .comments-section {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid var(--border);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+        
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .btn-submit:hover {
+            background: var(--primary-hover);
+        }
+        
+        .comment-list {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+        
+        .comment-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .comment-name {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+            .post-title {
+                font-size: 1.2rem;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+        }
+        
+        /* 空状态 */
+        .no-posts {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-card);
+            border-radius: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="logo">
+                <a href="#">📘 清风博客</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#">首页</a></li>
+                    <li><a href="#">前端</a></li>
+                    <li><a href="#">设计</a></li>
+                    <li><a href="#">关于</a></li>
+                </ul>
+            </nav>
+            <button class="theme-toggle" id="darkModeToggle" aria-label="切换黑暗模式">🌙</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="blog-grid">
+            <!-- 文章主区域 -->
+            <section class="articles-area">
+                <div class="articles-grid" id="articlesContainer">
+                    <!-- 动态渲染文章列表 -->
+                </div>
+            </section>
+
+            <!-- 侧边栏：分类过滤 + 小简介 -->
+            <aside class="sidebar">
+                <div class="sidebar-widget">
+                    <h3>📂 文章分类</h3>
+                    <div class="filter-buttons" id="filterButtons">
+                        <button class="filter-btn active" data-category="all">全部</button>
+                        <button class="filter-btn" data-category="HTML">HTML</button>
+                        <button class="filter-btn" data-category="CSS">CSS</button>
+                        <button class="filter-btn" data-category="JavaScript">JavaScript</button>
+                    </div>
+                </div>
+                <div class="sidebar-widget">
+                    <h3>✨ 关于我</h3>
+                    <p style="color: var(--text-secondary);">前端开发爱好者，分享HTML5、CSS3、JS技巧。响应式设计实践者。</p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 评论区 + 表单验证 -->
+        <section class="comments-section">
+            <h3>💬 留言评论</h3>
+            <form id="commentForm">
+                <div class="form-group">
+                    <label for="commentName">姓名 *</label>
+                    <input type="text" id="commentName" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                    <label for="commentContent">评论内容 *</label>
+                    <textarea id="commentContent" rows="3" placeholder="分享你的想法..."></textarea>
+                </div>
+                <div id="formError" class="error-msg"></div>
+                <button type="submit" class="btn-submit">发表评论</button>
+            </form>
+            <div class="comment-list" id="commentList">
+                <div class="comment-item"><span class="comment-name">小风</span><span> 说：</span><p>博客风格真棒，黑暗模式很酷！</p></div>
+                <div class="comment-item"><span class="comment-name">Lily</span><span> 说：</span><p>学到了响应式布局，感谢分享～</p></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 清风博客 | 秉持开放 · 响应式设计 | 黑暗模式 / 分类过滤 / 表单验证</p>
+        </div>
+    </footer>
+
+    <script>
+        // ---------- 博客数据 (文章) ----------
+        const postsData = [
+            { id: 1, title: "HTML5 语义化标签完全指南", category: "HTML", summary: "深入理解 header, nav, article, aside, footer 等标签的用法与SEO价值。", date: "2026-06-10" },
+            { id: 2, title: "CSS Grid + Flexbox 打造终极响应式布局", category: "CSS", summary: "结合现代CSS布局技术，轻松适配手机、平板和PC端。", date: "2026-06-08" },
+            { id: 3, title: "JavaScript 黑暗模式切换原理", category: "JavaScript", summary: "通过classList与localStorage实现主题切换，提升用户体验。", date: "2026-06-05" },
+            { id: 4, title: "前端表单验证：禁止空内容提交", category: "JavaScript", summary: "手写JS验证，防止空评论/空白数据，优化表单交互。", date: "2026-06-03" },
+            { id: 5, title: "CSS 变量（Custom Properties）实战", category: "CSS", summary: "动态主题配色管理，一键换肤与暗色模式必备技巧。", date: "2026-05-30" },
+            { id: 6, title: "HTML5 新特性：Web Storage", category: "HTML", summary: "localStorage与sessionStorage的使用场景与代码范例。", date: "2026-05-28" }
+        ];
+
+        // 渲染文章 (支持过滤)
+        function renderArticles(category = 'all') {
+            const container = document.getElementById('articlesContainer');
+            if (!container) return;
+            
+            const filtered = category === 'all' ? postsData : postsData.filter(post => post.category === category);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="no-posts" style="grid-column:1/-1;">📭 暂无此类文章，试试其他分类～</div>`;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(post => `
+                <article class="post-card" data-category="${post.category}">
+                    <span class="post-category">${post.category}</span>
+                    <h2 class="post-title"><a href="#">${post.title}</a></h2>
+                    <div class="post-meta">
+                        <span>📅 ${post.date}</span>
+                        <span>❤️ 点赞 24</span>
+                    </div>
+                    <p class="post-summary">${post.summary}</p>
+                </article>
+            `).join('');
+        }
+
+        // 分类过滤逻辑 + 按钮active样式
+        function initFilters() {
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    // 更新按钮样式
+                    btns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    // 过滤文章
+                    renderArticles(category);
+                });
+            });
+        }
+
+        // ---------- 黑暗模式 ----------
+        function initDarkMode() {
+            const toggleBtn = document.getElementById('darkModeToggle');
+            const savedTheme = localStorage.getItem('blogTheme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                toggleBtn.textContent = '☀️';
+            } else {
+                toggleBtn.textContent = '🌙';
+            }
+            
+            toggleBtn.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('blogTheme', isDark ? 'dark' : 'light');
+                toggleBtn.textContent = isDark ? '☀️' : '🌙';
+            });
+        }
+
+        // ---------- 评论表单验证 (禁止空内容) ----------
+        function initCommentValidation() {
+            const form = document.getElementById('commentForm');
+            const errorSpan = document.getElementById('formError');
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault(); // 演示模式不提交后端
+                const nameInput = document.getElementById('commentName');
+                const contentInput = document.getElementById('commentContent');
+                const name = nameInput.value.trim();
+                const content = contentInput.value.trim();
+                
+                if (name === '' || content === '') {
+                    errorSpan.textContent = '❌ 姓名和评论内容均不能为空！请填写完整。';
+                    return false;
+                }
+                errorSpan.textContent = '';
+                // 模拟添加新评论到列表（增强用户体验）
+                const commentList = document.getElementById('commentList');
+                const newComment = document.createElement('div');
+                newComment.className = 'comment-item';
+                newComment.innerHTML = `<span class="comment-name">${escapeHtml(name)}</span><span> 说：</span><p>${escapeHtml(content)}</p>`;
+                commentList.prepend(newComment);
+                // 清空表单
+                nameInput.value = '';
+                contentInput.value = '';
+                alert('✅ 评论发布成功！（演示模式）');
+                return true;
+            });
+        }
+        
+        // 简单的防XSS辅助
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        // 页面启动执行
+        document.addEventListener('DOMContentLoaded', () => {
+            renderArticles('all');      // 初始展示全部
+            initFilters();              // 分类过滤器
+            initDarkMode();             // 黑暗模式+存储
+            initCommentValidation();    // 表单验证
+        });
+    </script>
+</body>
+</html>
